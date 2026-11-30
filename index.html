@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InfiniteExpress | Everything in the World</title>
+    <style>
+        :root {
+            --ali-orange: #FF4747;
+            --ali-dark: #191919;
+            --bg-light: #F2F4F6;
+            --text-muted: #757575;
+            --border-color: #EAEAEA;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--ali-dark); }
+
+        /* Navigation Header */
+        header { background-color: white; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--border-color); }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; gap: 30px; }
+        .logo { font-size: 1.6rem; font-weight: 800; color: var(--ali-orange); text-decoration: none; }
+        
+        .search-wrapper { flex: 1; max-width: 600px; display: flex; border: 2px solid var(--ali-orange); border-radius: 20px; overflow: hidden; background: white; }
+        .search-input { width: 100%; border: none; padding: 10px 20px; font-size: 0.95rem; outline: none; }
+        .search-btn { background: var(--ali-orange); color: white; border: none; padding: 0 25px; font-weight: bold; cursor: pointer; }
+
+        .cart-trigger { position: relative; cursor: pointer; background: none; border: none; font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 8px; color: var(--ali-dark); }
+        .cart-count { background: var(--ali-orange); color: white; font-size: 0.75rem; font-weight: bold; padding: 2px 8px; border-radius: 10px; position: absolute; top: -12px; right: -15px; }
+
+        /* Main Workspace Layout */
+        .main-layout { max-width: 1200px; margin: 30px auto; padding: 0 20px; display: flex; gap: 30px; }
+        .sidebar { width: 250px; background: white; padding: 20px; border-radius: 12px; height: fit-content; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+        .sidebar h3 { font-size: 1rem; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .category-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+        .category-item { padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; transition: background 0.2s; color: #444; text-transform: capitalize; }
+        .category-item:hover, .category-item.active { background: #FFF0F0; color: var(--ali-orange); font-weight: 600; }
+
+        /* Marketplace Product Showcase Grid */
+        .content-area { flex: 1; }
+        .grid-header { font-size: 1.4rem; margin-bottom: 20px; text-transform: capitalize; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+        
+        .product-card { background: white; border-radius: 12px; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s; border: 1px solid rgba(0,0,0,0.02); display: flex; flex-direction: column; justify-content: space-between; }
+        .product-card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
+        .img-slot { background: #f8f8f8; height: 180px; width: 100%; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; position: relative; }
+        .badge-choice { position: absolute; top: 10px; left: 10px; background: #9B5DE5; color: white; font-size: 0.65rem; font-weight: bold; padding: 3px 8px; border-radius: 4px; }
+        
+        .info-slot { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .product-title { font-size: 0.9rem; color: #333; line-height: 1.4; height: 38px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-bottom: 10px; }
+        .price-current { font-size: 1.3rem; font-weight: 700; color: var(--ali-orange); }
+        .shipping-tag { font-size: 0.75rem; color: #25A760; background: #E8F7EE; padding: 2px 6px; border-radius: 4px; display: inline-block; font-weight: 600; margin-top: 5px; }
+        .buy-action { width: 100%; background: linear-gradient(90deg, #FF7A00 0%, #FF4747 100%); color: white; border: none; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 15px; }
+
+        /* Sliding Cart Panel Overlay */
+        .cart-drawer { position: fixed; top: 0; right: -400px; width: 380px; height: 100vh; background: white; box-shadow: -10px 0 30px rgba(0,0,0,0.1); z-index: 200; transition: right 0.3s ease; display: flex; flex-direction: column; }
+        .cart-drawer.open { right: 0; }
+        .cart-header { padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; }
+        .close-drawer { background: none; border: none; font-size: 1.5rem; cursor: pointer; }
+        .cart-items-container { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .cart-item { display: flex; gap: 15px; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; }
+        .cart-item-img { font-size: 1.8rem; background: #f5f5f5; width: 50px; height: 50px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+        .cart-footer { padding: 20px; border-top: 1px solid var(--border-color); background: #fafafa; }
+        .checkout-btn { width: 100%; background: var(--ali-orange); color: white; border: none; padding: 14px; border-radius: 25px; font-size: 1rem; font-weight: bold; cursor: pointer; }
+        .drawer-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.4); z-index: 150; display: none; }
+        .drawer-overlay.active { display: block; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <a href="#" class="logo">⚡ InfiniteExpress</a>
+            <div class="search-wrapper">
+                <input type="text" id="search-box" class="search-input" placeholder="Search absolutely anything in the world...">
+                <button id="search-action" class="search-btn">Search</button>
+            </div>
+            <button class="cart-trigger" id="open-cart">🛒 Cart <span class="cart-count" id="cart-counter">0</span></button>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <aside class="sidebar">
+            <h3>Global Departments</h3>
+            <ul class="category-list" id="categories-wrapper">
+                </ul>
+        </aside>
+
+        <main class="content-area">
+            <h2 class="grid-header" id="view-title">All Products</h2>
+            <div class="product-grid" id="catalog-view"></div>
+        </main>
+    </div>
+
+    <div class="drawer-overlay" id="overlay"></div>
+    <div class="cart-drawer" id="cart-drawer">
+        <div class="cart-header">
+            <h3>Shopping Cart (<span id="cart-drawer-count">0</span>)</h3>
+            <button class="close-drawer" id="close-cart">&times;</button>
+        </div>
+        <div class="cart-items-container" id="cart-items-wrapper"></div>
+        <div class="cart-footer">
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-weight:bold;">
+                <span>Total Value:</span><span id="cart-total-price">$0.00</span>
+            </div>
+            <button class="checkout-btn" onclick="alert('Checking out items from around the globe!')">Place Order</button>
+        </div>
+    </div>
+
+    <script>
+        // Dictionary Matrices representing "Every Item in the World"
+        const globalDatabase = {
+            electronics: { icon: "🔌", items: ["smartphone", "laptop", "smartwatch", "wireless earbuds", "drone", "gaming console", "action camera", "VR headset", "power bank", "bluetooth speaker"] },
+            apparel: { icon: "👕", items: ["running sneakers", "leather jacket", "denim jeans", "winter coat", "silk dress", "sunglasses", "baseball cap", "wool scarf", "athletic socks", "backpack"] },
+            home: { icon: "🏡", items: ["chef knife", "robot vacuum", "air fryer", "memory foam pillow", "coffee maker", "desk lamp", "gardening toolset", "bath towel set", "scented candle", "blender"] },
+            sports: { icon: "⚽", items: ["yoga mat", "adjustable dumbbell", "camping tent", "water bottle", "fishing rod", "bicycle helmet", "resistance bands", "skateboard", "golf balls", "binocular"] },
+            beauty: { icon: "💄", items: ["moisturizer", "makeup brush set", "hair dryer", "face serum", "perfume", "electric toothbrush", "beard trimmer", "nail polish kit", "sunscreen", "lip balm"] },
+            toys: { icon: "🧸", items: ["building blocks", "remote control car", "plush toy", "jigsaw puzzle", "board game", "drone toy", "art easel", "action figure", "water blaster", "yo-yo"] },
+            automotive: { icon: "🚗", items: ["dash camera", "car vacuum", "phone mount", "seat cushion", "tire inflator", "microfiber towels", "car wrench tool", "air freshener", "jump starter"] }
+        };
+
+        const modifiers = ["Premium", "Ultra-Light", "Eco-Friendly", "Smart", "Mini", "Professional", "Vintage", "Wireless", "Heavy-Duty", "Luxury", "Compact", "Ergonomic"];
+        const materials = ["Carbon Fiber", "Organic Cotton", "Brushed Aluminum", "Titanium Alloy", "Natural Wood", "Reinforced Silicone", "Tempered Glass", "Recycled Fabric"];
+
+        let generatedCatalog = [];
+        let shoppingCart = [];
+        let currentCategory = "all";
+        let searchQuery = "";
+
+        // Component Selection Accessors
+        const catalogView = document.getElementById('catalog-view');
+        const categoriesWrapper = document.getElementById('categories-wrapper');
+        const cartDrawer = document.getElementById('cart-drawer');
+        const overlay = document.getElementById('overlay');
+
+        // 1. COMPILER ENGINE: Generates thousands of items procedurally
+        function generateWorldInventory(totalItems = 2000) {
+            const keys = Object.keys(globalDatabase);
+            const catalog = [];
+            
+            for (let i = 0; i < totalItems; i++) {
+                // Select components randomly
+                const category = keys[Math.floor(Math.random() * keys.length)];
+                const meta = globalDatabase[category];
+                const itemBaseName = meta.items[Math.floor(Math.random() * meta.items.length)];
+                const mod = modifiers[Math.floor(Math.random() * modifiers.length)];
+                const mat = materials[Math.floor(Math.random() * materials.length)];
+                
+                const uniqueFullName = `${mod} ${mat} ${itemBaseName}`;
+                const randomPrice = parseFloat((Math.random() * 250 + 2).toFixed(2));
+
+                catalog.push({
+                    id: 1000 + i,
+                    name: uniqueFullName,
+                    category: category,
+                    icon: meta.icon,
+                    price: randomPrice,
+                    freeShipping: Math.random() > 0.4
+                });
+            }
+            return catalog;
+        }
+
+        // 2. INTERFACE MANAGER: Render catalog cards to screen
+        function displayCatalog() {
+            catalogView.innerHTML = '';
+            
+            const filtered = generatedCatalog.filter(p => {
+                const matchesCat = currentCategory === 'all' || p.category === currentCategory;
+                const matchesSearch = p.name.toLowerCase().includes(searchQuery.toLowerCase());
+                return matchesCat && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                catalogView.innerHTML = `<p style="grid-column:1/-1; text-align:center; padding:50px; color:var(--text-muted);">No items matched your universal query.</p>`;
+                return;
+            }
+
+            filtered.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="img-slot">
+                        <span class="badge-choice">Choice</span>
+                        ${product.icon}
+                    </div>
+                    <div class="info-slot">
+                        <div>
+                            <h4 class="product-title" title="${product.name}">${product.name}</h4>
+                            <span class="price-current">$${product.price.toFixed(2)}</span><br>
+                            ${product.freeShipping ? '<span class="shipping-tag">Free Shipping</span>' : ''}
+                        </div>
+                        <button class="buy-action" onclick="addToCart(${product.id})">Add to Cart</button>
+                    </div>
+                `;
+                catalogView.appendChild(card);
+            });
+        }
+
+        // 3. CART CONTROL ENGINE
+        function addToCart(id) {
+            const item = generatedCatalog.find(p => p.id === id);
+            shoppingCart.push(item);
+            updateCartUI();
+            cartDrawer.classList.add('open');
+            overlay.classList.add('active');
+        }
+
+        function removeFromCart(index) {
+            shoppingCart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-counter').textContent = shoppingCart.length;
+            document.getElementById('cart-drawer-count').textContent = shoppingCart.length;
+            
+            const wrapper = document.getElementById('cart-items-wrapper');
+            wrapper.innerHTML = '';
+            let computedTotal = 0;
+
+            shoppingCart.forEach((item, idx) => {
+                computedTotal += item.price;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                div.innerHTML = `
+                    <div class="cart-item-img">${item.icon}</div>
+                    <div style="flex:1; overflow:hidden;">
+                        <h5 class="cart-item-title" style="white-space:nowrap; text-overflow:ellipsis; overflow:hidden;">${item.name}</h5>
+                        <span style="color:var(--ali-orange); font-weight:bold;">$${item.price.toFixed(2)}</span>
+                    </div>
+                    <button class="remove-item" onclick="removeFromCart(${idx})">🗑️</button>
+                `;
+                wrapper.appendChild(div);
+            });
+            document.getElementById('cart-total-price').textContent = `$${computedTotal.toFixed(2)}`;
+        }
+
+        // 4. BOOTSTRAP INITIALIZATION PROCEDURES
+        function initStore() {
+            // Populate our generator matrix database with 2,500 unique world items
+            generatedCatalog = generateWorldInventory(2500);
+
+            // Construct Category Sidebar links automatically
+            categoriesWrapper.innerHTML = `<li class="category-item active" data-cat="all">All Departments</li>`;
+            Object.keys(globalDatabase).forEach(cat => {
+                categoriesWrapper.innerHTML += `<li class="category-item" data-cat="${cat}">${cat}</li>`;
+            });
+
+            // Bind Event Listeners for category selection sorting
+            document.querySelectorAll('.category-item').forEach(li => {
+                li.addEventListener('click', (e) => {
+                    document.querySelector('.category-item.active').classList.remove('active');
+                    e.target.classList.add('active');
+                    currentCategory = e.target.getAttribute('data-cat');
+                    document.getElementById('view-title').textContent = e.target.textContent;
+                    displayCatalog();
+                });
+            });
+
+            // Search triggering configurations
+            const runSearch = () => {
+                searchQuery = document.getElementById('search-box').value.trim();
+                displayCatalog();
+            };
+            document.getElementById('search-action').addEventListener('click', runSearch);
+            document.getElementById('search-box').addEventListener('keypress', (e) => { if(e.key === 'Enter') runSearch(); });
+
+            // Drawer structural visibility state animations triggers
+            document.getElementById('open-cart').addEventListener('click', () => { cartDrawer.classList.add('open'); overlay.classList.add('active'); });
+            document.getElementById('close-cart').addEventListener('click', () => { cartDrawer.classList.remove('open'); overlay.classList.remove('active'); });
+            overlay.addEventListener('click', () => { cartDrawer.classList.remove('open'); overlay.classList.remove('active'); });
+
+            displayCatalog();
+        }
+
+        initStore();
+    </script>
+</body>
+</html>
